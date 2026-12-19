@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive demo of joining CRM and order data to handle customer requests with human review.">
+  <title>Order Triage · Yar Rychenkov</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="triage.js" defer></script>
+  <script src="vt.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <span class="wordmark">
+        <span class="wordmark-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5v5a5 5 0 0 0 5 5h9m-4-4 4 4-4 4"/></svg></span>
+        Order Triage
+      </span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">Interactive case study · Yar Rychenkov</p>
+      <h1 id="title">Which order did the customer mean?</h1>
+      <p>Two customers go by Northstar. Use CRM and order data to work out which one wrote in, then see what can safely be sent back.</p>
+    </section>
+    <section class="workspace" aria-label="Try order triage">
+      <div class="panel input-panel">
+        <div class="panel-title">
+          <label for="request"><span class="eyebrow">01 / Input</span><strong>Customer email</strong></label>
+          <button type="button" class="reset-button" id="reset-case">Start this example over</button>
+        </div>
+        <div class="presets" role="group" aria-label="Example requests">
+          <button type="button" data-case="ambiguous" aria-pressed="true"><strong>Two matches</strong><span></span></button>
+          <button type="button" data-case="matched" aria-pressed="false"><strong>Order found</strong><span></span></button>
+          <button type="button" data-case="missing" aria-pressed="false"><strong>Missing date</strong><span></span></button>
+        </div>
+        <div class="guide" id="request-hint">
+          <div role="status">
+            <h2 id="guide-title">Add the order number</h2>
+            <p id="guide-text">The email says “Northstar,” which matches two customers. Add the order number to find the right one.</p>
+          </div>
+          <details class="guide-preview" id="guide-preview" hidden>
+            <summary>Read draft reply</summary>
+            <p id="guide-reply"></p>
+          </details>
+          <button type="button" id="insert-reference" class="action" aria-controls="request result">
+            <span id="insert-reference-label">Use customer reply</span>
+            <svg class="icon icon-next" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <svg class="icon icon-done" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          </button>
+        </div>
+        <form id="request-form">
+          <textarea id="request" rows="4" maxlength="1000" aria-describedby="guide-text"></textarea>
+          <div class="actions">
+            <button class="action run-action" type="submit" id="run-triage">Run triage</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel result-panel">
+        <div class="panel-title">
+          <div><span class="eyebrow">02 / Output</span><h2>Decision</h2></div>
+          <span class="status" id="decision-status">Needs review</span>
+        </div>
+        <div id="result" aria-live="polite"></div>
+        <section class="case-history" aria-labelledby="history-title">
+          <h3 id="history-title">Request history</h3>
+          <ol id="case-history"></ol>
+        </section>
+      </div>
+    </section>
+    <section class="data-section" aria-labelledby="data-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">03 / Evidence</p>
+          <h2 id="data-title">How the sources fit together</h2>
+          <p class="data-help">Select a source to see its original records below.</p>
+        </div>
+        <span class="source-tag">Synthetic data</span>
+      </div>
+      <div class="source-flow" role="tablist" aria-label="Inspect the data">
+        <button type="button" id="tab-crm" role="tab" aria-controls="source-crm" aria-selected="false" tabindex="-1"><strong>CRM export</strong><span>5 raw rows · CSV</span></button>
+        <span class="flow-connector" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 6v12M6 12h12"/></svg></span>
+        <button type="button" id="tab-orders" role="tab" aria-controls="source-orders" aria-selected="false" tabindex="-1"><strong>Order system</strong><span>5 raw rows · Sample API JSON</span></button>
+        <span class="flow-connector" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+        <button type="button" id="tab-unified" role="tab" aria-controls="unified-data" aria-selected="true"><strong>Unified orders</strong><span>5 rows ready for lookup</span></button>
+      </div>
+      <div class="panel data-panel" id="unified-data" role="tabpanel" aria-labelledby="tab-unified" tabindex="0">
+        <h3>Unified order records</h3>
+        <p id="quality-summary"></p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Order</th><th scope="col">Account</th><th scope="col">Customer</th><th scope="col">Item</th><th scope="col">Dispatch date</th><th scope="col">Linked requests</th><th scope="col">Source rows</th></tr></thead>
+            <tbody id="unified-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel data-panel" id="source-crm" role="tabpanel" aria-labelledby="tab-crm" tabindex="0" hidden>
+        <h3>Original customer records</h3>
+        <p>The first two rows use different spellings of the same account ID. The join treats both as C-104.</p>
+        <pre id="raw-crm"></pre>
+      </div>
+      <div class="panel data-panel" id="source-orders" role="tabpanel" aria-labelledby="tab-orders" tabindex="0" hidden>
+        <h3>Original order records</h3>
+        <p>Order NS-2048 has a blank dispatch date. The joined records keep that field empty.</p>
+        <pre id="raw-orders"></pre>
+      </div>
+    </section>
+    <section class="implementation" id="implementation" aria-labelledby="implementation-title">
+      <p class="eyebrow">04 / Implementation</p>
+      <h2 id="implementation-title">From source rows to a reply</h2>
+      <p>Parse the CRM export, normalise account IDs, and join on account ID. Exact order references identify a single order. Company names can produce multiple candidates and require a human decision. A blank dispatch date stays blank.</p>
+      <p>This demo uses rules and stores request decisions in this browser. Customer messages and fulfilment requests are simulated. The source links open the code and sample tests.</p>
+      <div class="file-links">
+        <a href="triage.js" download>JavaScript</a>
+        <a href="index.html" download>HTML</a>
+        <a href="styles.css" download>CSS</a>
+        <a href="triage.test.cjs" download>Tests</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

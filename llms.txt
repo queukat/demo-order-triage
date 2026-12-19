@@ -1,0 +1,16 @@
+# Order Triage — Interactive Data & Human-in-the-Loop Demo
+
+- Author: Yar Rychenkov (Principal / Senior Data & AI Platform Engineer)
+- LinkedIn: https://www.linkedin.com/in/yar-r-27865725b
+- GitHub: https://github.com/queukat
+- Live demo: https://yar-order-triage.pages.dev/
+
+## What this demonstrates
+- Normalising messy identifiers across heterogeneous sources (CRM CSV export + Order System JSON) into a unified lookup table.
+- Deterministic disambiguation & human-in-the-loop review gates: exact order references auto-match; ambiguous company names route to human clarification instead of silent wrong replies.
+- Preserving missing fields (blank dispatch dates) without hallucination or silent imputation.
+
+## Key files
+- Logic: /triage.js
+- Tests: /triage.test.cjs
+- Notes: /README.md

@@ -1,0 +1,8 @@
+name = "yar-order-triage"
+pages_build_output_dir = "."
+compatibility_date = "2026-07-15"
+
+[[d1_databases]]
+binding = "VISITS_DB"
+database_name = "yar-portfolio-visits"
+database_id = "43027554-bf6d-4fcd-9f3b-4ae78db6d00a"
